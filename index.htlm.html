@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Carta secreta para Mercedes</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#ff6b81;--text:#e6eef8}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{background:radial-gradient(ellipse at 10% 10%, rgba(255,107,129,0.06), transparent 10%), linear-gradient(180deg,#061028 0%, #071226 100%);color:var(--text);display:flex;align-items:center;justify-content:center;padding:24px}
+    .wrap{max-width:820px;width:100%}
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:16px;padding:32px;box-shadow:0 8px 30px rgba(2,6,23,0.7);border:1px solid rgba(255,255,255,0.03)}
+    .title{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .heart{width:56px;height:56px;border-radius:12px;background:conic-gradient(from 180deg at 50% 50%, #ff9aa2, #ff6b81);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:22px}
+    h1{font-size:20px;margin:0}
+    .subtitle{color:rgba(230,238,248,0.75);font-size:14px;margin-top:6px}
+    .controls{display:flex;gap:12px;margin-bottom:18px}
+    button{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+    button.primary{background:var(--accent);border-color:transparent;color:white;box-shadow:0 6px 18px rgba(255,107,129,0.15)}
+    button:active{transform:translateY(1px)}
+
+    .envelope{margin-top:8px;background:linear-gradient(180deg,#081427,#071226);border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.02)}
+    .letter{min-height:220px;padding:18px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));color:var(--text);font-size:18px;line-height:1.6;white-space:pre-wrap;overflow:hidden}
+
+    .small{font-size:13px;color:rgba(230,238,248,0.7);margin-top:12px}
+
+    footer{margin-top:16px;color:rgba(230,238,248,0.6);font-size:13px}
+
+    /* tipo máquina de escribir: caret */
+    .caret{display:inline-block;background:var(--text);width:2px;height:1em;margin-left:3px;vertical-align:bottom;animation:blink 1s steps(2,start) infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    @media (max-width:460px){.title h1{font-size:18px}.letter{font-size:16px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="title">
+        <div class="heart">❤️</div>
+        <div>
+          <h1>Carta secreta para <strong>Mercedes</strong></h1>
+          <div class="subtitle">Haz clic en "Abrir carta" y descubre el mensaje lentamente, como si las palabras desvelaran un susurro.</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="openBtn" class="primary">Abrir carta secreta</button>
+        <button id="downloadBtn">Descargar .html</button>
+        <button id="restartBtn">Reiniciar</button>
+      </div>
+
+      <div class="envelope">
+        <div id="letter" class="letter" aria-live="polite"></div>
+      </div>
+
+      <div class="small">Sugerencia: comparte este archivo HTML subiéndolo a GitHub Pages, Netlify Drop o Vercel para obtener un enlace que puedas enviar a Mercedes.</div>
+      <footer>— Con cariño</footer>
+    </div>
+  </div>
+
+  <script>
+    const texto = `Mercedes,
+
+si el universo tuviera voz, susurraría tu nombre entre las estrellas. Eres la razón por la que el sol se levanta cada día y la calma que encuentro en las noches más largas.
+
+Cada mirada tuya se convierte en un verso que guardo debajo del pecho, cada sonrisa tuya es un refugio donde mi mundo se ordena. No pido promesas grandiosas, solo conservar este camino que recorren mis pasos cuando pienso en ti.
+
+Quiero que sepas que, aunque los mapas cambien y las horas se deshilachen, mi corazón siempre sabrá el camino hacia ti.
+
+Con todo mi amor,
+
+— quien te mira con ternura`;
+
+    const letterEl = document.getElementById('letter');
+    const openBtn = document.getElementById('openBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const restartBtn = document.getElementById('restartBtn');
+
+    let idx = 0;
+    let timer = null;
+
+    function revealSlowly(speed = 24) { // milliseconds per character
+      if (timer) return;
+      letterEl.innerHTML = '';
+      idx = 0;
+      openBtn.disabled = true;
+      restartBtn.disabled = true;
+
+      function step(){
+        if (idx < texto.length){
+          const ch = texto[idx];
+          // preserve double line breaks nicely
+          letterEl.innerHTML += (ch === '\n') ? "\n" : ch;
+          letterEl.scrollTop = letterEl.scrollHeight;
+          idx++;
+          timer = setTimeout(step, speed);
+        } else {
+          clearTimeout(timer);
+          timer = null;
+          openBtn.disabled = false;
+          restartBtn.disabled = false;
+          // add blinking caret for a moment then remove
+          const caret = document.createElement('span');
+          caret.className = 'caret';
+          letterEl.appendChild(caret);
+        }
+      }
+      step();
+    }
+
+    openBtn.addEventListener('click', ()=> revealSlowly(28));
+
+    restartBtn.addEventListener('click', ()=>{
+      if (timer) { clearTimeout(timer); timer = null }
+      letterEl.innerHTML = '';
+      idx = 0;
+    });
+
+    // Descargar el HTML completo para subir o compartir
+    downloadBtn.addEventListener('click', ()=>{
+      const content = `<!doctype html>` + document.documentElement.outerHTML;
+      const blob = new Blob([content], {type: 'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'carta-secreta-mercedes.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    // permita abrir con Enter desde teclado cuando el foco esté en el botón
+    openBtn.addEventListener('keyup', (e)=>{ if (e.key === 'Enter') openBtn.click() });
+
+    // accesibilidad: permitir que se revele lentamente si se llega con ?autoplay=1
+    if (location.search.includes('autoplay=1')) {
+      setTimeout(()=> revealSlowly(28), 600);
+    }
+  </script>
+</body>
+</html>
